@@ -50,19 +50,19 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
 
     const numAmount = Number(formData.amount);
     if (formData.amount === '' || Number.isNaN(numAmount) || numAmount <= 0) {
-      nextErrors.amount = 'Amount must be a number greater than 0.';
+      nextErrors.amount = 'Enter a valid amount greater than 0.';
     }
 
     if (!CATEGORIES.includes(formData.category)) {
-      nextErrors.category = 'Please choose a valid category.';
+      nextErrors.category = 'Select a valid category.';
     }
 
     if (!formData.date || Number.isNaN(new Date(formData.date).getTime())) {
-      nextErrors.date = 'Please select a valid date.';
+      nextErrors.date = 'Select a valid date.';
     }
 
     if (!TYPES.includes(formData.type)) {
-      nextErrors.type = 'Please choose Income or Expense.';
+      nextErrors.type = 'Select Income or Expense.';
     }
 
     setErrors(nextErrors);
@@ -89,51 +89,55 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
   }
 
   return (
-    <section className={`card form-card ${editingExpense ? 'is-editing' : ''}`}>
-      <div className="card-header">
+    <section className={`panel form-panel ${editingExpense ? 'is-editing' : ''}`}>
+      <div className="panel-header">
         <div>
-          <h2>{editingExpense ? 'Edit Transaction' : 'New Transaction'}</h2>
-          <p className="card-subtitle">
+          <h2>{editingExpense ? 'Edit Transaction' : 'Add Transaction'}</h2>
+          <p className="panel-subtitle">
             {editingExpense
-              ? `Updating "${editingExpense.title}"`
-              : 'Record a new income or expense entry'}
+              ? `Modifying "${editingExpense.title}"`
+              : 'Enter details to record an income or expense.'}
           </p>
         </div>
-        {editingExpense && <span className="editing-badge">Editing Mode</span>}
+        {editingExpense && <span className="status-tag">Editing</span>}
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="type-toggle" role="group" aria-label="Transaction type">
-          {TYPES.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`type-toggle-btn ${formData.type === t ? `active ${t.toLowerCase()}` : ''}`}
-              onClick={() => {
-                setFormData((prev) => ({ ...prev, type: t }));
-                if (errors.type) setErrors((prev) => ({ ...prev, type: '' }));
-              }}
-            >
-              {t === 'Income' ? '+ Income' : '− Expense'}
-            </button>
-          ))}
-        </div>
-
         <div className="form-grid">
-          <div className="form-group span-2">
-            <label htmlFor="title">Title</label>
+          <div className="field span-2">
+            <label htmlFor="title">Description</label>
             <input
               id="title"
               name="title"
               type="text"
-              placeholder="e.g. Monthly Freelance Stipend"
+              placeholder="e.g. Monthly stipend, Cafeteria lunch"
               value={formData.title}
               onChange={handleChange}
             />
             {errors.title && <span className="field-error">{errors.title}</span>}
           </div>
 
-          <div className="form-group">
+          <div className="field">
+            <label htmlFor="type">Type</label>
+            <div className="segmented" role="group" aria-label="Transaction type">
+              {TYPES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`segmented-btn ${formData.type === t ? 'active' : ''}`}
+                  onClick={() => {
+                    setFormData((prev) => ({ ...prev, type: t }));
+                    if (errors.type) setErrors((prev) => ({ ...prev, type: '' }));
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            {errors.type && <span className="field-error">{errors.type}</span>}
+          </div>
+
+          <div className="field">
             <label htmlFor="amount">Amount (PKR)</label>
             <input
               id="amount"
@@ -141,14 +145,14 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
               type="number"
               step="0.01"
               min="0.01"
-              placeholder="e.g. 1500"
+              placeholder="0.00"
               value={formData.amount}
               onChange={handleChange}
             />
             {errors.amount && <span className="field-error">{errors.amount}</span>}
           </div>
 
-          <div className="form-group">
+          <div className="field">
             <label htmlFor="category">Category</label>
             <select
               id="category"
@@ -165,7 +169,7 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
             {errors.category && <span className="field-error">{errors.category}</span>}
           </div>
 
-          <div className="form-group span-2">
+          <div className="field">
             <label htmlFor="date">Date</label>
             <input
               id="date"
@@ -183,13 +187,13 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
             {submitting
               ? 'Saving...'
               : editingExpense
-                ? 'Update Transaction'
+                ? 'Save Changes'
                 : 'Add Transaction'}
           </button>
           {editingExpense && (
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-ghost"
               onClick={onCancelEdit}
               disabled={submitting}
             >

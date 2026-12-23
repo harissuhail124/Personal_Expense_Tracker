@@ -11,14 +11,14 @@ import {
   deleteExpense,
 } from './api';
 
-const BREAKDOWN_CATEGORIES = [
-  { key: 'Food', color: '#f59e0b' },
-  { key: 'Travel', color: '#38bdf8' },
-  { key: 'Bills', color: '#a78bfa' },
-  { key: 'Other', color: '#94a3b8' },
+const CATEGORIES = [
+  { key: 'Food', color: '#d97706' },
+  { key: 'Travel', color: '#2563eb' },
+  { key: 'Bills', color: '#7c3aed' },
+  { key: 'Other', color: '#64748b' },
 ];
 
-function formatCompactPKR(value) {
+function formatPKR(value) {
   return new Intl.NumberFormat('en-PK', {
     style: 'currency',
     currency: 'PKR',
@@ -26,109 +26,65 @@ function formatCompactPKR(value) {
   }).format(value);
 }
 
-function SpendingBreakdown({ expenses }) {
+function CategoryBreakdown({ expenses }) {
   const onlyExpenses = expenses.filter((item) => item.type === 'Expense');
   const totalExpense = onlyExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
   const totalIncome = expenses
     .filter((item) => item.type === 'Income')
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
-  const spentPercent =
+  const incomeUsed =
     totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : 0;
 
-  const radius = 56;
-  const circumference = 2 * Math.PI * radius;
-  let cumulative = 0;
-
-  const segments = BREAKDOWN_CATEGORIES.map((cat) => {
-    const amount = onlyExpenses
-      .filter((item) => item.category === cat.key)
-      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const ratio = totalExpense > 0 ? amount / totalExpense : 0;
-    const dash = ratio * circumference;
-    const offset = -cumulative * circumference;
-    cumulative += ratio;
-    return {
-      ...cat,
-      amount,
-      percent: totalExpense > 0 ? Math.round(ratio * 100) : 0,
-      dash,
-      offset,
-    };
-  });
-
   return (
-    <section className="card breakdown-card" aria-label="Spending breakdown">
-      <div className="card-header">
+    <section className="panel breakdown-panel" aria-label="Spending by category">
+      <div className="panel-header">
         <div>
           <h2>Spending Breakdown</h2>
-          <p className="card-subtitle">Expenses grouped by category</p>
+          <p className="panel-subtitle">Distribution across expense categories</p>
         </div>
       </div>
 
-      <div className="donut-wrap">
-        <svg viewBox="0 0 144 144" className="donut-chart" role="img" aria-label="Expense donut chart">
-          <circle
-            cx="72"
-            cy="72"
-            r={radius}
-            fill="none"
-            className="donut-track"
-            strokeWidth="16"
-          />
-          {totalExpense > 0 &&
-            segments.map(
-              (seg) =>
-                seg.amount > 0 && (
-                  <circle
-                    key={seg.key}
-                    cx="72"
-                    cy="72"
-                    r={radius}
-                    fill="none"
-                    stroke={seg.color}
-                    strokeWidth="16"
-                    strokeDasharray={`${seg.dash} ${circumference}`}
-                    strokeDashoffset={seg.offset}
-                    strokeLinecap="butt"
-                    transform="rotate(-90 72 72)"
-                  />
-                )
-            )}
-        </svg>
-        <div className="donut-center">
-          <span className="donut-caption">Spent</span>
-          <strong className="donut-total">{formatCompactPKR(totalExpense)}</strong>
-        </div>
+      <div className="breakdown-rows">
+        {CATEGORIES.map((cat) => {
+          const amount = onlyExpenses
+            .filter((item) => item.category === cat.key)
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+          const pct = totalExpense > 0 ? Math.round((amount / totalExpense) * 100) : 0;
+
+          return (
+            <div key={cat.key} className="breakdown-row">
+              <div className="breakdown-row-head">
+                <span className="breakdown-label">{cat.key}</span>
+                <span className="breakdown-figure">
+                  {formatPKR(amount)} <span className="muted-pct">{pct}%</span>
+                </span>
+              </div>
+              <div className="bar-track">
+                <div
+                  className="bar-fill"
+                  style={{ width: `${pct}%`, backgroundColor: cat.color }}
+                />
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <ul className="breakdown-list">
-        {segments.map((seg) => (
-          <li key={seg.key} className="breakdown-item">
-            <span className="breakdown-name">
-              <span className="breakdown-dot" style={{ background: seg.color }} />
-              {seg.key}
-            </span>
-            <span className="breakdown-values">
-              <strong>{formatCompactPKR(seg.amount)}</strong>
-              <span className="breakdown-pct">{seg.percent}%</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="budget-meter">
-        <div className="budget-meter-label">
-          <span>Income Used</span>
-          <strong>{spentPercent}%</strong>
+      <div className="breakdown-summary">
+        <div className="breakdown-row-head">
+          <span className="breakdown-label">Income utilized</span>
+          <strong className="breakdown-figure">{incomeUsed}%</strong>
         </div>
-        <div className="budget-track">
+        <div className="bar-track thin">
           <div
-            className={`budget-fill ${spentPercent > 85 ? 'warn' : ''}`}
-            style={{ width: `${spentPercent}%` }}
+            className="bar-fill neutral"
+            style={{ width: `${incomeUsed}%` }}
           />
         </div>
+        <p className="breakdown-footnote">
+          {formatPKR(totalExpense)} spent of {formatPKR(totalIncome)} total income
+        </p>
       </div>
     </section>
   );
@@ -136,7 +92,7 @@ function SpendingBreakdown({ expenses }) {
 
 function App() {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('expense-tracker-theme-v2') || 'midnight';
+    return localStorage.getItem('expense-tracker-theme-v3') || 'dark';
   });
   const [expenses, setExpenses] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -147,7 +103,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('expense-tracker-theme-v2', theme);
+    localStorage.setItem('expense-tracker-theme-v3', theme);
   }, [theme]);
 
   async function loadExpenses() {
@@ -203,7 +159,7 @@ function App() {
 
   async function handleDelete(expense) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${expense.title}"?`
+      `Delete "${expense.title}"? This action cannot be undone.`
     );
     if (!confirmed) return;
 
@@ -227,13 +183,13 @@ function App() {
   return (
     <div className="app">
       <Header theme={theme} onThemeChange={setTheme} />
-      <main className="container main-content">
+      <main className="container main">
         {error && (
-          <div className="error-banner" role="alert">
+          <div className="alert-error" role="alert">
             <span>{error}</span>
             <button
               type="button"
-              className="error-close"
+              className="alert-close"
               onClick={() => setError('')}
               aria-label="Dismiss error"
             >
@@ -242,23 +198,28 @@ function App() {
           </div>
         )}
 
+        <div className="page-heading">
+          <h2>Financial Overview</h2>
+          <p>Summary calculated across all stored income and expense entries.</p>
+        </div>
+
         <SummaryCards expenses={expenses} />
 
-        <div className="dashboard-grid">
+        <div className="workspace-grid">
           <ExpenseForm
             onSubmit={handleFormSubmit}
             editingExpense={editingExpense}
             onCancelEdit={handleCancelEdit}
             submitting={submitting}
           />
-          <SpendingBreakdown expenses={expenses} />
+          <CategoryBreakdown expenses={expenses} />
         </div>
 
-        <section className="card list-card">
-          <div className="card-header">
+        <section className="panel ledger-panel">
+          <div className="panel-header">
             <div>
-              <h2>Transactions Ledger</h2>
-              <p className="card-subtitle">All income and expense records synced with MongoDB Atlas</p>
+              <h2>Transactions</h2>
+              <p className="panel-subtitle">Filter by category, edit inline, or remove entries.</p>
             </div>
           </div>
           <FilterBar
@@ -277,8 +238,8 @@ function App() {
 
       <footer className="footer">
         <div className="container footer-inner">
-          <span>Personal Expense Tracker · Option C Final Lab Exam</span>
-          <span>React (Vite) · Express · MongoDB Atlas · Vercel</span>
+          <span>Personal Expense Tracker</span>
+          <span>Haris Suhail · 2522-4CS-011 · Option C</span>
         </div>
       </footer>
     </div>
