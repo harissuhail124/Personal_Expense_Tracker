@@ -12,12 +12,20 @@ import {
 } from './api';
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('expense-tracker-theme') || 'indigo';
+  });
   const [expenses, setExpenses] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [editingExpense, setEditingExpense] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('expense-tracker-theme', theme);
+  }, [theme]);
 
   async function loadExpenses() {
     try {
@@ -95,8 +103,8 @@ function App() {
 
   return (
     <div className="app">
-      <Header />
-      <main className="container">
+      <Header theme={theme} onThemeChange={setTheme} />
+      <main className="container main-content">
         {error && (
           <div className="error-banner" role="alert">
             <span>{error}</span>
