@@ -14,13 +14,16 @@ function formatAmount(amount, type) {
     currency: 'PKR',
     maximumFractionDigits: 2,
   }).format(amount);
-  return type === 'Income' ? `+${formatted}` : `-${formatted}`;
+  return type === 'Income' ? `+${formatted}` : `−${formatted}`;
 }
 
 function ExpenseItem({ expense, onEdit, onDelete }) {
   return (
     <tr>
-      <td data-label="Title" className="cell-title">{expense.title}</td>
+      <td data-label="Title" className="cell-title">
+        <span className={`title-dot ${expense.type.toLowerCase()}`} aria-hidden="true" />
+        <span>{expense.title}</span>
+      </td>
       <td data-label="Category">
         <span className={`category-pill cat-${expense.category.toLowerCase()}`}>
           {expense.category}
@@ -31,7 +34,9 @@ function ExpenseItem({ expense, onEdit, onDelete }) {
           {expense.type}
         </span>
       </td>
-      <td data-label="Date">{formatDate(expense.date)}</td>
+      <td data-label="Date" className="cell-date">
+        {formatDate(expense.date)}
+      </td>
       <td
         data-label="Amount"
         className={`cell-amount ${expense.type === 'Income' ? 'text-income' : 'text-expense'}`}
@@ -43,6 +48,7 @@ function ExpenseItem({ expense, onEdit, onDelete }) {
           type="button"
           className="btn-action btn-edit"
           onClick={() => onEdit(expense)}
+          aria-label={`Edit ${expense.title}`}
         >
           Edit
         </button>
@@ -50,6 +56,7 @@ function ExpenseItem({ expense, onEdit, onDelete }) {
           type="button"
           className="btn-action btn-delete"
           onClick={() => onDelete(expense)}
+          aria-label={`Delete ${expense.title}`}
         >
           Delete
         </button>

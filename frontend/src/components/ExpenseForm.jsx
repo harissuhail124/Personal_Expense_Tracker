@@ -89,17 +89,44 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
   }
 
   return (
-    <section className="card form-card">
-      <h2>{editingExpense ? 'Edit Transaction' : 'Add Transaction'}</h2>
+    <section className={`card form-card ${editingExpense ? 'is-editing' : ''}`}>
+      <div className="card-header">
+        <div>
+          <h2>{editingExpense ? 'Edit Transaction' : 'New Transaction'}</h2>
+          <p className="card-subtitle">
+            {editingExpense
+              ? `Updating "${editingExpense.title}"`
+              : 'Record a new income or expense entry'}
+          </p>
+        </div>
+        {editingExpense && <span className="editing-badge">Editing Mode</span>}
+      </div>
+
       <form onSubmit={handleSubmit} noValidate>
+        <div className="type-toggle" role="group" aria-label="Transaction type">
+          {TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`type-toggle-btn ${formData.type === t ? `active ${t.toLowerCase()}` : ''}`}
+              onClick={() => {
+                setFormData((prev) => ({ ...prev, type: t }));
+                if (errors.type) setErrors((prev) => ({ ...prev, type: '' }));
+              }}
+            >
+              {t === 'Income' ? '+ Income' : '− Expense'}
+            </button>
+          ))}
+        </div>
+
         <div className="form-grid">
-          <div className="form-group">
+          <div className="form-group span-2">
             <label htmlFor="title">Title</label>
             <input
               id="title"
               name="title"
               type="text"
-              placeholder="e.g. Grocery shopping"
+              placeholder="e.g. Monthly Freelance Stipend"
               value={formData.title}
               onChange={handleChange}
             />
@@ -138,7 +165,7 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
             {errors.category && <span className="field-error">{errors.category}</span>}
           </div>
 
-          <div className="form-group">
+          <div className="form-group span-2">
             <label htmlFor="date">Date</label>
             <input
               id="date"
@@ -148,23 +175,6 @@ function ExpenseForm({ onSubmit, editingExpense, onCancelEdit, submitting }) {
               onChange={handleChange}
             />
             {errors.date && <span className="field-error">{errors.date}</span>}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="type">Type</label>
-            <select
-              id="type"
-              name="type"
-              value={formData.type}
-              onChange={handleChange}
-            >
-              {TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            {errors.type && <span className="field-error">{errors.type}</span>}
           </div>
         </div>
 

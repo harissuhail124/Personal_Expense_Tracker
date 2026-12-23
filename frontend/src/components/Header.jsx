@@ -1,7 +1,8 @@
 const THEMES = [
-  { id: 'indigo', label: 'Indigo' },
-  { id: 'emerald', label: 'Emerald' },
   { id: 'midnight', label: 'Midnight' },
+  { id: 'aurora', label: 'Aurora' },
+  { id: 'indigo', label: 'Indigo' },
+  { id: 'sunset', label: 'Sunset' },
 ];
 
 function Header({ theme, onThemeChange }) {
@@ -9,10 +10,16 @@ function Header({ theme, onThemeChange }) {
     <header className="header">
       <div className="container header-inner">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">₨</div>
+          <div className="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+              <circle cx="17" cy="14.5" r="1.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
           <div>
-            <h1>Personal Expense Tracker</h1>
-            <p className="subtitle">Track your income, expenses, and balance effortlessly</p>
+            <h1>ExpenseFlow</h1>
+            <p className="subtitle">Personal Expense Tracker · Income, Spending &amp; Balance</p>
           </div>
         </div>
 
