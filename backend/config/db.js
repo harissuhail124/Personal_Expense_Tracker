@@ -1,4 +1,11 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
+
+// On some Windows setups Node defaults to 127.0.0.1 which refuses SRV queries for MongoDB Atlas.
+const currentServers = dns.getServers();
+if (currentServers.length === 1 && currentServers[0] === '127.0.0.1') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
 let cached = global.mongoose;
 
