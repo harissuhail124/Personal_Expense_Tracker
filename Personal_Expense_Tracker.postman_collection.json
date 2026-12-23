@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "Personal Expense Tracker API",
+    "description": "Postman collection for testing all Personal Expense Tracker CRUD endpoints, validation errors (400), and not-found errors (404).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "expenseId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET All Expenses (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses"]
+        }
+      }
+    },
+    {
+      "name": "2. POST Create Expense (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json._id) { pm.collectionVariables.set('expenseId', json._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Test Coffee\",\n  \"amount\": 450,\n  \"category\": \"Food\",\n  \"date\": \"2026-12-20\",\n  \"type\": \"Expense\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses"]
+        }
+      }
+    },
+    {
+      "name": "3. POST Invalid Expense - Validation Error (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"amount\": -100,\n  \"category\": \"InvalidCat\",\n  \"date\": \"not-a-date\",\n  \"type\": \"Expense\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses"]
+        }
+      }
+    },
+    {
+      "name": "4. POST Malformed JSON (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"title\": \"Broken JSON\", "
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses"]
+        }
+      }
+    },
+    {
+      "name": "5. GET Single Expense by ID (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses/{{expenseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "{{expenseId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. GET Malformed ID (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses/invalid-id-123",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "invalid-id-123"]
+        }
+      }
+    },
+    {
+      "name": "7. GET Non-existent ID (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses/000000000000000000000000",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "000000000000000000000000"]
+        }
+      }
+    },
+    {
+      "name": "8. PUT Update Expense (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Test Latte\",\n  \"amount\": 550\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses/{{expenseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "{{expenseId}}"]
+        }
+      }
+    },
+    {
+      "name": "9. PUT Invalid Update (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses/{{expenseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "{{expenseId}}"]
+        }
+      }
+    },
+    {
+      "name": "10. DELETE Expense (200)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses/{{expenseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "{{expenseId}}"]
+        }
+      }
+    },
+    {
+      "name": "11. DELETE Non-existent ID (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/expenses/000000000000000000000000",
+          "host": ["{{baseUrl}}"],
+          "path": ["expenses", "000000000000000000000000"]
+        }
+      }
+    }
+  ]
+}
